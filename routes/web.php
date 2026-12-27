@@ -4,11 +4,14 @@ use App\Http\Controllers\Admin\AdminPoliController;
 use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\ObatController;
 use App\Http\Controllers\Admin\PasienController;
+use App\Http\Controllers\Admin\UnduhLaporanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\RiwayatPendaftaranController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -21,10 +24,21 @@ Route::get('/register', [AuthController::class, 'showRegister']);
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil/password', [ProfilController::class, 'update'])
+        ->middleware('throttle:8,1')
+        ->name('profil.password');
+});
+
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+    Route::get('/laporan/{data}/{format}', UnduhLaporanController::class)
+        ->whereIn('data', ['dokter', 'pasien', 'obat'])
+        ->whereIn('format', ['xlsx', 'pdf'])
+        ->name('admin.laporan');
     Route::resource('polis', AdminPoliController::class);
     Route::resource('dokter', DokterController::class);
     Route::resource('pasien', PasienController::class);
@@ -55,4 +69,9 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    Route::get('/riwayat', [RiwayatPendaftaranController::class, 'index'])->name('pasien.riwayat.index');
+    Route::get('/riwayat/{pendaftaran}', [RiwayatPendaftaranController::class, 'show'])
+        ->whereNumber('pendaftaran')
+        ->name('pasien.riwayat.show');
 });

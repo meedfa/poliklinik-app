@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 class JadwalPeriksa extends Model
@@ -23,5 +24,21 @@ class JadwalPeriksa extends Model
     public function daftarPolis()
     {
         return $this->hasMany(DaftarPoli::class, 'id_jadwal');
+    }
+
+    public function tanggalTerdekat(): ?CarbonImmutable
+    {
+        $hariJadwal = array_search($this->hari, ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], true);
+        if ($hariJadwal === false) {
+            return null;
+        }
+
+        $sekarang = CarbonImmutable::now('Asia/Jakarta');
+        $selisihHari = ($hariJadwal - $sekarang->dayOfWeek + 7) % 7;
+        if ($selisihHari === 0 && $sekarang->format('H:i:s') >= $this->jam_selesai) {
+            $selisihHari = 7;
+        }
+
+        return $sekarang->startOfDay()->addDays($selisihHari);
     }
 }

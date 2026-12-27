@@ -8,8 +8,8 @@ use App\Models\DetailPeriksa;
 use App\Models\Obat;
 use App\Models\Periksa;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PeriksaPasienController extends Controller
@@ -64,15 +64,24 @@ class PeriksaPasienController extends Controller
             }
 
             $obatIds = array_values($validated['obat_ids'] ?? []);
-            $totalObat = $obatIds === []
-                ? 0
-                : Obat::whereIn('id', $obatIds)->sum('harga');
+            $obats = Obat::whereIn('id', $obatIds)->orderBy('id')->lockForUpdate()->get();
+
+            if ($obats->count() !== count($obatIds)) {
+                throw ValidationException::withMessages(['obat_ids' => 'Ada obat yang sudah tidak tersedia.']);
+            }
+
+            foreach ($obats as $obat) {
+                $stokTerpakai = Obat::whereKey($obat->id)->where('stok', '>', 0)->decrement('stok');
+                if ($stokTerpakai === 0) {
+                    throw ValidationException::withMessages(['obat_ids' => "Stok {$obat->nama_obat} habis."]);
+                }
+            }
 
             $periksa = Periksa::create([
                 'id_daftar_poli' => $daftarPoli->id,
                 'tgl_periksa' => now(),
                 'catatan' => $validated['catatan'] ?? null,
-                'biaya_periksa' => self::BIAYA_KONSULTASI + $totalObat,
+                'biaya_periksa' => self::BIAYA_KONSULTASI + $obats->sum('harga'),
             ]);
 
             foreach ($obatIds as $idObat) {
@@ -81,7 +90,7 @@ class PeriksaPasienController extends Controller
                     'id_obat' => $idObat,
                 ]);
             }
-        });
+        }, attempts: 3);
 
         return redirect()
             ->route('periksa-pasien.index')

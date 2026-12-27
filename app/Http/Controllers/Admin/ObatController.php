@@ -28,6 +28,7 @@ class ObatController extends Controller
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['nullable', 'string', 'max:35'],
             'harga' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'stok' => ['sometimes', 'required', 'integer', 'min:0', 'max:2147483647'],
         ]);
 
         Obat::create($validated);
@@ -48,6 +49,7 @@ class ObatController extends Controller
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['nullable', 'string', 'max:35'],
             'harga' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'stok' => ['sometimes', 'required', 'integer', 'min:0', 'max:2147483647'],
         ]);
 
         $obat->update($validated);

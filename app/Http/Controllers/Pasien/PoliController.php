@@ -65,6 +65,7 @@ class PoliController extends Controller
             'id_jadwal' => $validated['id_jadwal'],
             'keluhan' => $validated['keluhan'],
             'no_antrian' => $jumlahSudahDaftar + 1,
+            'tanggal_jadwal' => $jadwal->tanggalTerdekat()?->toDateString(),
         ]);
 
         return redirect()

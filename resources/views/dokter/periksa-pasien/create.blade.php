@@ -32,6 +32,9 @@
         class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
         <input type="hidden" name="id_daftar_poli" value="{{ $daftarPoli->id }}">
+        @error('id_daftar_poli')
+            <p class="mb-3 text-sm text-red-600">{{ $message }}</p>
+        @enderror
 
         <div class="mb-6">
             <label for="catatan" class="mb-2 block text-sm font-semibold text-slate-700">Catatan Pemeriksaan</label>
@@ -59,12 +62,16 @@
                             <input type="checkbox" name="obat_ids[]" value="{{ $obat->id }}"
                                 data-harga="{{ $obat->harga }}"
                                 class="checkbox checkbox-primary mt-0.5"
-                                {{ in_array($obat->id, old('obat_ids', [])) ? 'checked' : '' }}>
+                                @disabled($obat->stok < 1)
+                                @checked($obat->stok > 0 && in_array($obat->id, (array) old('obat_ids', [])))>
                             <span>
                                 <span class="block font-medium text-slate-700">{{ $obat->nama_obat }}</span>
                                 @if ($obat->kemasan)
                                     <span class="text-xs text-slate-500">{{ $obat->kemasan }}</span>
                                 @endif
+                                <span class="block text-xs text-slate-500">
+                                    {{ $obat->stok > 0 ? 'Stok: '.$obat->stok : 'Stok habis' }}
+                                </span>
                             </span>
                         </span>
                         <span class="shrink-0 text-sm text-slate-600">Rp{{ number_format($obat->harga, 0, ',', '.') }}</span>

@@ -18,6 +18,7 @@ class Obat extends Model
         'nama_obat',
         'kemasan',
         'harga',
+        'stok',
     ];
 
     public function detailPeriksas(): HasMany
@@ -32,6 +33,7 @@ class Obat extends Model
     {
         return [
             'harga' => 'integer',
+            'stok' => 'integer',
         ];
     }
 }

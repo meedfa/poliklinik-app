@@ -75,6 +75,15 @@
                     @enderror
                 </div>
 
+                <div class="mb-6">
+                    <label for="stok" class="mb-1 block text-sm font-semibold text-slate-700">Stok</label>
+                    <input id="stok" name="stok" type="number" value="{{ old('stok', $obat->stok) }}" min="0" max="2147483647" step="1"
+                        class="input input-bordered w-full @error('stok') input-error @enderror" required>
+                    @error('stok')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 {{-- Buttons --}}
                 <div class="flex gap-3">
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary 
